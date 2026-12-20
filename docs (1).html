@@ -1,0 +1,254 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oviora Builder Docs — Native Android Java/XML CLI Builder</title>
+<meta name="description" content="Full documentation for Oviora Builder: commands, project structure, safe sync, lint, multi-activity projects, native Android output, Firebase support, Oviora Studio and roadmap.">
+<meta property="og:title" content="Oviora Builder Docs — Native Android Java/XML CLI Builder">
+<meta property="og:description" content="Full documentation for Oviora Builder: commands, project structure, safe sync, lint, multi-activity projects, native Android output, Firebase support, Oviora Studio and roadmap.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html{--ac:#7C3AED;--on-ac:#fff;color-scheme:light;
+--ac-d:color-mix(in srgb,var(--ac) 72%,#000);--pg:color-mix(in srgb,var(--ac) 6%,#fff);--sf:#fff;
+--bd:color-mix(in srgb,var(--ac) 16%,#fff);--tint:color-mix(in srgb,var(--ac) 12%,#fff);--dot:color-mix(in srgb,var(--ac) 22%,#fff);
+--code:color-mix(in srgb,var(--ac) 9%,#fff);--code-tx:#2A2140;--tx:#1F1B2E;--mu:#6B6780;--ok:#059669;--no:#dc2626}
+html[data-accent=pink]{--ac:#C93B8F}html[data-accent=blue]{--ac:#2563EB}html[data-accent=green]{--ac:#047857}
+html[data-theme=dark]{color-scheme:dark;--ac-d:color-mix(in srgb,var(--ac) 55%,#fff);--pg:color-mix(in srgb,var(--ac) 7%,#0E0D15);--sf:color-mix(in srgb,var(--ac) 8%,#16141f);
+--bd:color-mix(in srgb,var(--ac) 22%,#16141f);--tint:color-mix(in srgb,var(--ac) 20%,#16141f);--dot:color-mix(in srgb,var(--ac) 14%,#0E0D15);
+--code:#0B0A12;--code-tx:#F1EEFF;--tx:#F1F0F8;--mu:#A9A6C0;--ok:#34D399;--no:#f87171}
+.settings{position:relative}
+.gear{width:42px;height:42px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);color:var(--ac-d);cursor:pointer;display:grid;place-items:center}
+.gear:hover{border-color:var(--ac);background:var(--tint)}
+.panel{display:none;position:absolute;right:0;top:50px;width:250px;background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:16px;z-index:60;box-shadow:0 12px 36px color-mix(in srgb,var(--ac) 22%,transparent)}
+.panel.open{display:block}.panel h4{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--mu)}
+.seg{display:flex;gap:6px;margin-bottom:16px}
+.seg button{flex:1;padding:8px 0;border-radius:999px;border:1px solid var(--bd);background:var(--sf);color:var(--ac-d);font:600 14px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
+.sw{display:flex;gap:12px}
+.sw button{width:32px;height:32px;border-radius:50%;border:2px solid var(--sf);box-shadow:0 0 0 1px var(--bd);cursor:pointer}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--tx)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 Inter,system-ui,"Segoe UI",sans-serif;color:var(--tx);background:radial-gradient(var(--dot) 1.2px,transparent 1.5px) 0 0/22px 22px,var(--pg)}
+a{color:inherit;text-decoration:none}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.wrap{width:min(1100px,calc(100% - 32px));margin:auto}
+.nav{position:sticky;top:0;z-index:50;background:var(--sf);border-bottom:1px solid var(--bd)}
+.nav .wrap{height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ac-d)}
+.logo{width:38px;height:38px;object-fit:contain}
+.pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--tint);color:var(--ac-d);font-weight:600}
+.links{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--mu)}
+.links a{padding:7px 14px;border-radius:999px}.links a:hover{background:var(--tint);color:var(--ac-d)}.links a.on{background:var(--ac);color:var(--on-ac);font-weight:600}
+.burger{display:none;border:1px solid var(--bd);background:var(--sf);color:var(--ac-d);border-radius:999px;padding:8px 16px;font:600 14px Inter,sans-serif;cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;font-weight:600;font-size:15px;border:1px solid var(--bd);background:var(--sf);color:var(--ac-d);transition:border-color .2s,background .2s}
+.btn:hover{border-color:var(--ac);background:var(--tint)}
+.btn.p,.links a.btn{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}.btn.p:hover,.links a.btn:hover{background:var(--ac-d);color:var(--on-ac)}
+.hero{padding:72px 0 36px}
+h1{font-size:clamp(34px,5.5vw,54px);line-height:1.1;letter-spacing:-.03em;margin:0 0 16px;color:var(--tx)}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.2;letter-spacing:-.02em;margin:0 0 14px}
+h3{font-size:18px;margin:0 0 8px}
+.lead{font-size:18px;color:var(--mu);max-width:760px;margin:0}
+.sec{padding:34px 0}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:24px;box-shadow:0 4px 18px color-mix(in srgb,var(--ac) 9%,transparent)}
+.card.hl{border-color:var(--ac)}
+.mu,.card p{color:var(--mu)}.card p{margin:0 0 12px}.card p:last-child{margin-bottom:0}
+pre,code{font-family:"Fira Code",Consolas,monospace}
+pre{margin:12px 0 0;padding:16px;border:1px solid var(--bd);background:var(--code);color:var(--code-tx);border-radius:14px;overflow:auto;font-size:13.5px;line-height:1.6}
+.copybox{cursor:pointer;position:relative}.copybox::after{content:"click to copy";position:absolute;right:12px;top:7px;font:11px Inter,sans-serif;color:var(--mu)}
+p code,li code,td code{background:var(--tint);color:var(--ac-d);padding:1px 7px;border-radius:999px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:10px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}td{color:var(--mu)}
+ul.l{list-style:none;padding:0;margin:0}ul.l li{padding:5px 0 5px 26px;position:relative;color:var(--mu)}
+ul.l li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:700}
+.note{border-left:4px solid var(--ac);background:var(--tint);padding:12px 16px;border-radius:12px;color:var(--mu);margin-top:12px}
+.frame{border:1px solid var(--bd);border-radius:20px;overflow:hidden;background:var(--sf);box-shadow:0 10px 36px color-mix(in srgb,var(--ac) 18%,transparent)}
+.frame img{display:block;width:100%;height:auto}
+.studio{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start;margin-top:22px}
+footer{margin-top:34px;padding:30px 0;color:var(--mu);border-top:1px solid var(--bd);background:var(--sf);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}footer a:hover{color:var(--ac-d)}
+@media(max-width:850px){.g2,.g3,.studio{grid-template-columns:1fr}.burger{display:block}
+.links{display:none;position:absolute;left:0;right:0;top:68px;background:var(--sf);border-bottom:1px solid var(--bd);flex-direction:column;align-items:stretch;padding:12px 16px;gap:4px}
+.links.open{display:flex}.links a{text-align:center}.hero{padding-top:44px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Oviora Builder","applicationCategory":"DeveloperApplication","operatingSystem":"Windows 10, Windows 11","description":"A lightweight native Android Java/XML CLI builder for beginners and low-spec Windows PCs. Windows Installer includes portable Node.js, JDK, Android SDK, ADB and Gradle.","url":"https://oviora-builder.netlify.app","downloadUrl":"https://github.com/nagodip7-sys/oviora-builder/releases/download/v1.0.0-windows-installer/Oviora.Builder.Installer.Setup.1.0.0.exe","softwareVersion":"0.2.0-safe-sync","author":{"@type":"Person","name":"Amer Das"}}</script>
+<script>try{var _s=JSON.parse(localStorage.getItem("ovioraSettings")||"{}");if(_s.theme)document.documentElement.dataset.theme=_s.theme;if(_s.accent)document.documentElement.dataset.accent=_s.accent}catch(e){}</script>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+<a class="brand" href="/"><img class="logo" src="assets/logo.png" alt="" onerror="this.style.display='none'"><span>Oviora Builder</span><span class="pill">v0.2.0-safe-sync</span></a>
+<button class="burger" id="burger" aria-expanded="false" aria-controls="links">Menu</button>
+<div class="links" id="links">
+<a href="/">Home</a><a class="on" href="/docs">Docs</a><a href="/docs#studio">Studio</a><a href="/windows-installer">Installer</a><a href="/comparison">Comparison</a><a href="/fresh-pc-test">Fresh PC Test</a><a href="/faq">FAQ</a>
+<a class="btn" href="https://github.com/nagodip7-sys/oviora-builder/releases/download/v1.0.0-windows-installer/Oviora.Builder.Installer.Setup.1.0.0.exe">Download</a>
+</div>
+<div class="settings"><button class="gear" id="gear" aria-label="Settings" aria-expanded="false" aria-controls="panel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+<div class="panel" id="panel"><h4>Theme</h4><div class="seg"><button data-theme="light" aria-pressed="true">Light</button><button data-theme="dark" aria-pressed="false">Dark</button></div>
+<h4>Accent colour</h4><div class="sw"><button data-accent="purple" aria-label="Purple" aria-pressed="true" style="background:#7C3AED"></button><button data-accent="pink" aria-label="Pink" aria-pressed="false" style="background:#C93B8F"></button><button data-accent="blue" aria-label="Blue" aria-pressed="false" style="background:#2563EB"></button><button data-accent="green" aria-label="Green" aria-pressed="false" style="background:#047857"></button></div></div></div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+<h1>Oviora Builder Docs</h1>
+<p class="lead">A lightweight native Android Java/XML CLI builder for beginners, students and low-spec Windows PC users. It creates a real native Android project, builds a debug APK with Gradle, installs it with ADB and launches it from PowerShell.</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:26px">
+<a class="btn p" href="https://github.com/nagodip7-sys/oviora-builder/releases/download/v1.0.0-windows-installer/Oviora.Builder.Installer.Setup.1.0.0.exe">Download Windows Installer</a>
+<a class="btn" href="https://www.npmjs.com/package/oviora-builder">View NPM package</a>
+<a class="btn" href="https://github.com/nagodip7-sys/oviora-builder">View GitHub</a>
+</div></div></header>
+
+<section class="sec"><div class="wrap grid g2">
+<div class="card"><h2>What is Oviora Builder?</h2>
+<p>Oviora Builder makes native Android development easier to start on low-spec Windows PCs, without opening the heavy Android Studio GUI.</p>
+<pre class="copybox" data-copy="oviora create MyApp&#10;cd MyApp&#10;oviora br"><code>oviora create MyApp
+cd MyApp
+oviora br</code></pre>
+<p style="margin-top:12px"><code>br</code> means Build + Run.</p></div>
+<div class="card"><h2>Current versions</h2>
+<table><tr><th>Part</th><th>Version</th></tr>
+<tr><td>CLI core</td><td><code>v0.2.0-safe-sync</code></td></tr>
+<tr><td>NPM package</td><td><code>oviora-builder@1.0.4</code></td></tr>
+<tr><td>Windows Installer</td><td><code>v1.0.0</code></td></tr>
+<tr><td>Oviora Studio</td><td><code>v0.1.0</code> (in development)</td></tr>
+<tr><td>Release tag</td><td><code>v1.0.0-windows-installer</code></td></tr></table>
+<p style="margin-top:10px">The NPM package, CLI core, installer and Studio are released separately, so their version numbers differ.</p></div>
+</div></section>
+
+<section class="sec"><div class="wrap"><h2>Two ways to use Oviora</h2>
+<div class="grid g2">
+<div class="card"><h3>NPM CLI</h3><p>For developers who already have Node.js, JDK, Android SDK, ADB and Gradle installed.</p>
+<pre class="copybox" data-copy="npm install -g oviora-builder"><code>npm install -g oviora-builder</code></pre></div>
+<div class="card"><h3>Windows Installer</h3><p>For beginners and fresh Windows PCs. It sets up a portable Android environment in <code>C:\Oviora</code>, so you don’t install Android Studio, Java, SDK, Gradle or Node.js yourself.</p>
+<a class="btn p" href="https://github.com/nagodip7-sys/oviora-builder/releases/download/v1.0.0-windows-installer/Oviora.Builder.Installer.Setup.1.0.0.exe">Download Windows Installer (.exe)</a></div>
+</div></div></section>
+
+<section class="sec" id="studio"><div class="wrap">
+<h2>Oviora Studio <span class="pill">New</span></h2>
+<p class="lead">A visual layout editor for Oviora projects. Design screens by dragging elements onto a phone preview, edit the XML and Java next to it, then build and run without leaving the app.</p>
+<div class="studio">
+<div class="frame"><img src="assets/studio-ui.png" alt="Oviora Studio design view with toolbox, phone preview and properties panel" loading="lazy"></div>
+<div class="grid">
+<div class="card hl"><h3>Design and code in one window</h3><ul class="l">
+<li>Drag, resize and layer elements on a live phone preview</li>
+<li>Toolbox, colours, layers and properties panels</li>
+<li>Undo and redo while you design</li>
+<li>Code mode with workspace tree and CodeMirror editor</li>
+<li>XML tab and design stay in step</li></ul></div>
+<div class="card"><h3>Build, run and debug</h3><ul class="l">
+<li>Resources view for values and images</li>
+<li>Build view that runs the <code>oviora</code> CLI and finds the APK</li>
+<li>Logcat view to read your app’s crashes</li>
+<li>Built-in terminal (Ctrl+`)</li>
+<li>Light and dark themes, four accent colours</li></ul></div>
+</div></div>
+<p class="note">Studio is an Electron app, currently <code>v0.1.0</code>. It needs the <code>oviora</code> command installed.</p>
+</div></section>
+
+<section class="sec"><div class="wrap"><h2>Commands</h2>
+<div class="grid g2">
+<div class="card"><h3>System</h3><pre><code>oviora
+oviora doctor
+oviora status</code></pre></div>
+<div class="card"><h3>Project</h3><pre><code>oviora create MyApp
+oviora create MyApp --package com.example.myapp
+oviora create MyApp --activity Main,Settings,Detail
+oviora sync</code></pre></div>
+<div class="card"><h3>Build</h3><pre><code>oviora build
+oviora run
+oviora br
+oviora restore
+oviora restore --force</code></pre></div>
+<div class="card"><h3>Check and migrate</h3><pre><code>oviora lint
+oviora migrate androidx</code></pre></div>
+</div>
+<div class="card" style="margin-top:18px"><h3>What <code>oviora br</code> does</h3>
+<p>Validates the project and workspace, runs lint, backs up generated files, mirror-syncs <code>oviora/</code> into <code>app/src/main/</code>, builds the debug APK with Gradle, installs it with ADB and launches it on your phone.</p></div>
+</div></section>
+
+<section class="sec"><div class="wrap"><h2>What’s new in v0.2</h2>
+<div class="grid g3">
+<div class="card"><h3>oviora lint</h3><p>Checks every <code>R.layout.*</code>, <code>R.id.*</code> and <code>R.drawable.*</code> reference against your workspace and shows the exact file and line, before Gradle starts. It runs automatically in <code>oviora br</code>. It is regex-based by design: fast, with no extra dependencies.</p></div>
+<div class="card"><h3>Stale APK detection</h3><p><code>oviora run</code> and <code>oviora br</code> compare your workspace with the built APK and rebuild first if the APK is older, so you never install an outdated build.</p></div>
+<div class="card"><h3>Plain-language errors</h3><p>Common failures come with a short fix instead of a raw Gradle trace: missing SDK path, no device, “cannot find symbol”, manifest merger errors, AndroidX mismatches and a wrong <code>@</code> prefix.</p></div>
+<div class="card"><h3>Multi-activity projects</h3><p>Declare activities in <code>oviora.config.json</code> or with <code>--activity Main,Settings,Detail</code>. Oviora generates the launcher, parent links and intent-filters. Older single-activity configs upgrade automatically.</p></div>
+<div class="card"><h3>AndroidX migration</h3><p><code>oviora migrate androidx</code> updates <code>gradle.properties</code>. It only warns about leftover <code>android.support.*</code> imports, because those renames are not always 1:1.</p></div>
+<div class="card"><h3>Config validation</h3><p>Before building, <code>oviora.config.json</code> is checked for a valid package name, required activity fields and exactly one launcher activity, with a specific message when something is wrong.</p></div>
+</div></div></section>
+
+<section class="sec"><div class="wrap grid g2">
+<div class="card"><h2>Core project rule</h2><pre><code>oviora/          = source of truth
+app/src/main/... = generated output</code></pre>
+<p style="margin-top:12px">Edit files inside <code>oviora/</code>. The Android output in <code>app/src/main/</code> is regenerated on every sync.</p></div>
+<div class="card"><h2>Sync mapping</h2><pre><code>oviora/layout/   → app/src/main/res/layout/
+oviora/java/     → app/src/main/java/&lt;package&gt;/
+oviora/images/   → app/src/main/res/drawable/
+oviora/values/   → app/src/main/res/values/
+oviora/firebase/google-services.json
+                 → app/google-services.json</code></pre></div>
+</div></section>
+
+<section class="sec"><div class="wrap"><div class="card"><h2>Project folder structure</h2>
+<pre><code>MyApp/
+├── oviora.config.json
+├── settings.gradle
+├── build.gradle
+├── gradle.properties
+├── oviora/
+│   ├── layout/    activity_main.xml, header.xml, bottom_navigation.xml
+│   ├── java/      MainActivity.java
+│   ├── images/
+│   ├── values/    colors.xml, styles.xml
+│   ├── firebase/  google-services.json
+│   └── README.txt
+├── .oviora/
+│   └── backups/
+└── app/
+    └── src/main/...   generated Android project</code></pre>
+<p style="margin-top:12px">The default template ships a complete dark-theme demo UI with a header, bottom navigation and card layout.</p></div></div></section>
+
+<section class="sec"><div class="wrap grid g2">
+<div class="card"><h2>Safe sync</h2><ul class="l">
+<li>Mirror sync: files deleted from <code>oviora/</code> are deleted from the generated output.</li>
+<li>A timestamped backup is made in <code>.oviora/backups/</code> before every sync. The last 5 are kept.</li>
+<li>Builds never auto-restore missing files or folders.</li>
+<li>Run <code>oviora restore</code> only when you want the default files back.</li></ul></div>
+<div class="card"><h2>Native Android identity</h2>
+<p>Oviora uses Java, XML, the Android SDK, Gradle and ADB. It does not use the Flutter engine, a React Native bridge, or a Cordova or Capacitor WebView.</p>
+<p class="note">Powered by Android SDK, Gradle, ADB, and JDK. Simplified by Oviora Builder.</p></div>
+</div></section>
+
+<section class="sec"><div class="wrap"><h2>Firebase and native feature status</h2>
+<div class="grid g2">
+<div class="card"><h3>Supported now</h3><ul class="l">
+<li>Custom package name</li><li><code>google-services.json</code> sync</li>
+<li>Manual Firebase Google Sign-In test project</li>
+<li>Manual native tests: notification, camera, microphone, location</li></ul></div>
+<div class="card"><h3>Planned</h3><pre><code>oviora add firebase
+oviora add google-login
+oviora add camera
+oviora add notification
+oviora add microphone
+oviora add location
+oviora build release-apk
+oviora build aab</code></pre></div>
+</div></div></section>
+
+<footer><div class="wrap">
+<div><strong>Oviora Builder</strong><br>Powered by Android SDK, Gradle, ADB, and JDK. Simplified by Oviora Builder.</div>
+<div><a href="https://github.com/nagodip7-sys/oviora-builder">GitHub</a> · <a href="https://www.npmjs.com/package/oviora-builder">NPM</a> · <a href="https://oviora-builder.hashnode.dev/oviora-builder-a-lightweight-android-studio-alternative-for-low-spec-pcs">Blog</a> · <a href="https://www.youtube.com/@OvioraBuilder">YouTube</a></div>
+</div></footer>
+<script>
+document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(!b)return;try{navigator.clipboard.writeText(b.getAttribute("data-copy"))}catch(x){}b.style.outline="2px solid #34D399";setTimeout(function(){b.style.outline=""},900)});
+var st={theme:"light",accent:"purple"};
+try{var sv=JSON.parse(localStorage.getItem("ovioraSettings")||"{}");if(sv.theme)st.theme=sv.theme;if(sv.accent)st.accent=sv.accent}catch(e){}
+function paint(){var d=document.documentElement;d.dataset.theme=st.theme;d.dataset.accent=st.accent;
+document.querySelectorAll("[data-theme]").forEach(function(b){if(b.tagName=="BUTTON")b.setAttribute("aria-pressed",b.dataset.theme==st.theme)});
+document.querySelectorAll("[data-accent]").forEach(function(b){if(b.tagName=="BUTTON")b.setAttribute("aria-pressed",b.dataset.accent==st.accent)})}
+paint();
+var gr=document.getElementById("gear"),pn=document.getElementById("panel");
+gr.addEventListener("click",function(e){e.stopPropagation();var o=pn.classList.toggle("open");gr.setAttribute("aria-expanded",o)});
+document.addEventListener("click",function(e){if(!e.target.closest(".settings")){pn.classList.remove("open");gr.setAttribute("aria-expanded","false")}
+var b=e.target.closest(".panel button");if(!b)return;if(b.dataset.theme)st.theme=b.dataset.theme;if(b.dataset.accent)st.accent=b.dataset.accent;paint();
+try{localStorage.setItem("ovioraSettings",JSON.stringify(st))}catch(x){}});
+var bg=document.getElementById("burger"),ln=document.getElementById("links");
+bg.addEventListener("click",function(){var o=ln.classList.toggle("open");bg.setAttribute("aria-expanded",o)});
+</script>
+</body></html>

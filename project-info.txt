@@ -1,0 +1,473 @@
+﻿
+=== code.js ===
+/* ===== Code mode: workspace tree + code editor (CodeMirror 5); the phone preview moves to the right ===== */
+/* ---------- styles: everything uses the app's theme variables ---------- */
+function addStyles() {
+/* ---------- tabs ---------- */
+function paint() {
+d.onclick = () => show(t);
+d.querySelector('i').onclick = e => { e.stopPropagation(); closeTab(t); };
+function show(t) {
+function switchScreen(f) {
+// unsaved work that already lives in a tab is kept, so no question is needed
+function openFile(f) {
+function closeTab(t) {
+/* ---------- keep the XML tab and the designer in step ---------- */
+function typed(t) { // code -> phone preview
+function apply(t) {
+function fromDesign() { // phone preview -> code
+/* ---------- reload from disk / save ---------- */
+function reload() { // files changed by the terminal, feature cards, etc.
+function writeTab(t) {
+$('#bsave').onclick = () => save();
+/* ---------- undo / redo / delete belong to the editor while in code mode ---------- */
+$('#bundo').onclick = () => undo(); $('#bredo').onclick = () => redo();
+/* ---------- workspace tree ---------- */
+function drawTree() {
+r.onclick = () => { sel = p; if (!d) { openFile(p); return drawTree(); } if (!open.delete(p)) open.add(p); drawTree(); };
+b.onclick = ev => { ev.stopPropagation(); fn(p); }; act.appendChild(b);
+/* ---------- new / rename / delete ---------- */
+function ask(title, value, done) { // window.prompt() does not exist in Electron
+bg.innerHTML = '<div><b></b><input type="text" spellcheck="false"><small></small><p><button>Cancel</button><button class="go">OK</button></p></div>';
+no.onclick = close; yes.onclick = go;
+inp.onkeydown = e => { e.stopPropagation(); if (e.key == 'Enter') go(); if (e.key == 'Escape') close(); };
+function target(dir, name, old) {
+function starter(file) { // initial content for a new file
+function drawScreens() { // keep the Screens panel in step with the layout files
+r.style.color = f == S.file ? 'var(--ac)' : ''; r.onclick = () => openScreen(f); el.appendChild(r);
+function newItem(isDir) {
+function renameItem(old) {
+function deleteItem(p) {
+/* ---------- File / Edit / View menus and status line ---------- */
+function applyView() {
+function status() {
+function saveOne(t) {
+function saveAs() {
+function revert() {
+function closeAll() { for (const t of [...tabs]) if (tabs.includes(t)) closeTab(t); }
+function goLine() {
+function menus() {
+b.onclick = () => {
+x.disabled = !!needsFile && !active; x.onclick = () => { closeMenu(); fn(); }; m.appendChild(x);
+document.addEventListener('mousedown', e => { if (!e.target.closest('#cmenu,#cmenubar')) closeMenu(); });
+// capture phase: handle these before the designer's own Ctrl+S handler sees them
+document.addEventListener('keydown', e => {
+if (e.key == 'Escape') closeMenu();
+if (!on() || main.classList.contains('tool') || !e.ctrlKey || $('#cask')) return;
+const k = e.key.toLowerCase();
+/* ---------- wrap existing app functions ---------- */
+/* ---------- switching between Design and Code ---------- */
+function mode() {
+// used by the Build and Resources views (tools.js)
+// the logo above the Design button opens the File menu
+logo.onclick = () => {
+$('#fnew').onclick = () => newItem(false);
+$('#fdir').onclick = () => newItem(true);
+$('#frefresh').onclick = () => { reload(); drawTree(); };
+window.addEventListener('focus', () => { if (on()) { reload(); drawTree(); } });
+window.addEventListener('beforeunload', e => { if (tabs.some(isDirty) && !confirm('You have unsaved code changes. Close anyway?')) e.returnValue = false; });
+
+=== drag.js ===
+/* ---------- Free positioning: pointer drag, resize, z-order ---------- */
+// offset of point (in element rect space) from the content box of a frame, in dp
+function inFrame(frame, x, y) {
+// nearest free container: the node's own frame parent, else the screen root (wrapped in a FrameLayout if needed)
+function freeHost(n) {
+function place(n, host, x, y, w, h) {
+function track(e, move, done) {
+document.addEventListener('pointermove', mv, { passive: false }); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+function startMove(e, n, d) {
+// keep the on-screen size when the element leaves a layout that was sizing it
+function startResize(e, n, d, axis) {
+function layer(n, step) {
+function addHandles(n, d) {
+h.onpointerdown = e => startResize(e, n, d, a); h.onclick = e => e.stopPropagation(); d.appendChild(h); }
+b.onpointerdown = e => e.stopPropagation(); b.onclick = e => { e.stopPropagation(); layer(n, s); }; bar.appendChild(b); }
+
+=== edit.js ===
+/* ---------- Editing ---------- */
+function pick(n) {
+function recolor(n, c) { // bucket: icons and vector shapes change tint; rounded/oval/outline shapes keep their form
+function ids() { const s = new Set(); for (const e of S.doc.getElementsByTagName('*')) s.add(g(e, 'id')); return s; }
+function mk(spec) {
+function put(nn, t) {
+// pointer position inside an element, in unzoomed px (works with old and new CSS zoom)
+function local(el, e) {
+// event position in the same space as getBoundingClientRect
+function drop(t, e, d) {
+function add(spec) {
+function del() {
+function redo() { const t = (S.redo || []).pop(); if (!t) return; S.undo.push(ser()); S.doc = parse(t); S.sel = null; S.dirty = true; refresh(); }
+function undo() {
+
+=== index.html ===
+<html><head><meta charset="utf-8"><title>Oviora Studio</title><link rel="stylesheet" href="node_modules/@xterm/xterm/css/xterm.css">
+/* ===== v2: left rail, icons, title-bar overlay ===== */
+/* ===== v3: simple title, logo + background, clearer layout containers ===== */
+/* layout containers: always clearly visible, colour-coded */
+/* ===== terminal dock ===== */
+/* ===== settings popup + no text selection outside the terminal ===== */
+<button class="rb on" data-p="design" data-i="design" title="Design - elements, colors, bucket"><span>Design</span></button>
+<button class="rb" data-p="screens" data-i="screens" title="Screens"><span>Screens</span></button>
+<button class="rb" data-p="layers" data-i="layers" title="Layers"><span>Layers</span></button>
+<button class="rb" data-p="code" title="Code - workspace and editor"><svg class="ico" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>Cod
+<button class="rb" id="rterm" data-i="terminal" title="Terminal (Ctrl+`)"><span>Terminal</span></button>
+<button class="rb" id="rsw" data-i="folder" title="Switch project"><span>Project</span></button>
+<b>Oviora Studio</b><span id="pname-top" style="color:var(--mu)"></span><button id="bswitch" data-i="folder">Switch project</button>
+<div class="nav"><button class="on" data-v="design" data-i="design">Design</button><button data-v="res" data-i="image">Resources</button><button data-v="build" 
+<button id="rot" data-i="rotate">Portrait / Landscape</button>
+<button id="bundo" data-i="undo">Undo</button><button id="bredo" data-i="redo">Redo</button>
+<button id="zout">−</button><span id="zval">100%</span><button id="zin">＋</button><button id="zfit" data-i="fit">Fit</button>
+<span class="sp"></span><button id="bcmd">Oviora ▾</button><button id="bsave" data-i="save"><span class="t">Save</span></button><button id="brun" data-i="play">
+<div style="margin-top:6px"><button id="bbucket" data-i="bucket"><span class="t">Bucket: OFF</span></button> <input type="color" id="cust" value="#7C3AED"></div
+<div class="pnl" data-p="code" hidden><h4 class="fhead"><span>Workspace</span><button id="fnew" title="New file"><svg class="ico" viewBox="0 0 24 24"><path d="M
+<div class="tabs"><button id="t1" class="on" data-i="sliders">Properties</button><button id="t2" data-i="star">Features</button></div>
+<div id="trs" title="Drag to resize"></div>
+<button id="tclear">Clear</button><button id="tstop" disabled>Stop</button>
+<button id="tsm" title="Smaller">−</button><button id="tbg" title="Bigger">＋</button><button id="tmx" title="Maximize / restore">⤢</button><button id="tclose" t
+<div id="tinr"><span id="tps">›</span><input id="tin" spellcheck="false" autocomplete="off" placeholder="Type a command, e.g. oviora doctor"></div>
+<h2>Oviora Studio</h2>
+<div id="s1"><button id="bnew">＋ New project</button><button id="bopen">Open existing project</button></div>
+<input id="pn" placeholder="AppName (letters/numbers)"> <button id="bpar">Choose folder</button>
+<button id="create">Create project</button>
+
+=== main.js ===
+function createWindow() {
+// content starts beside the minimize/maximize buttons (no separate OS title bar row)
+// window buttons (minimize / maximize / close) follow the app theme, sent from ui.js
+
+=== panels.js ===
+/* ---------- Side panels ---------- */
+// Basic: the everyday elements, including the button styles
+// Buttons: controls you press, slide or switch (plain android.widget classes, no AndroidX)
+/* ---------- Vector shapes: one 100x100 path each, coloured by android:tint, thickness = strokeWidth ---------- */
+// line shapes always have a width in the name; closed shapes have none while they are filled (width 0 = filled)
+function shapeVectorXml(key, w) {
+function vshapeOf(n) { // {key, w, line} when the element is one of the vector shapes above
+function setThickness(n, v) { // new width -> its own small drawable file, so every shape keeps its own look
+function boxOutline(n) { // FrameLayout shapes (square, circle...): readShape() result, or null for other elements
+function setOutline(n, v) { // 0 = filled, more = outline only, in the same colour
+/* ---------- Icon library: Material Design Icons (Apache-2.0) + Simple Icons (CC0), all 24x24 single-path ---------- */
+// [group, [[id, label, search keywords, pathData], ...]]
+function iconRes(k, d) { // drawable name; never overwrite a different ic_<name>.xml the project already has
+function iconSpec(k, label, d) { // the vector drawable is written to res/drawable on Save, only if the layout uses it
+/* ---------- Design panel: category buttons (Basic / Shapes / Buttons / Icons / Colors) ---------- */
+b.onclick = () => add(fresh()); w.appendChild(b);
+// Icons tab: search + groups
+b.onclick = () => add(iconSpec(id, label, d));
+function dtab(id) {
+const b = document.createElement('button'); b.textContent = t; b.dataset.t = t; b.onclick = () => dtab(t); dtabs.appendChild(b);
+// ImageView with a vector drawable (src) is drawn as the real icon on the canvas, tinted by android:tint
+// Slider, Toggle, Switch, Checkbox and Radio are drawn like the real widgets (the base renderer only prints their names)
+// the Outlined button gets its outline here, so it follows the chosen colour (not a fixed one)
+// bucket on a slider / switch / checkbox / radio changes its tint
+s.onclick = () => setColor(c); $('#pal').appendChild(s);
+function setColor(c) {
+$('#bbucket').onclick = () => { S.bucket = !S.bucket; $('#bbucket .t').textContent = 'Bucket: ' + (S.bucket ? 'ON' : 'OFF'); draw(); };
+function layers() {
+r.onclick = () => { S.sel = n; refresh(); }; el.appendChild(r); for (const k of n.children) w(k, d + 1);
+function props() {
+const b = document.createElement('button'); b.id = 'delb'; b.textContent = 'Delete element'; b.onclick = del; el.appendChild(b);
+$('#t1').onclick = () => tab(1); $('#t2').onclick = () => { tab(2); health(); };
+function tab(i) { $('#props').hidden = i != 1; $('#health').hidden = i != 2; $('#t1').classList.toggle('on', i == 1); $('#t2').classList.toggle('on', i == 2); }
+// ImageView / ImageButton: pick a picture from the computer, copy it into the drawable folder, show it on the canvas
+// the real type comes from the file's first bytes, not from its name or URL
+// Android drawables cannot use SVG directly, so it is converted to a PNG
+async function save(n, data, title) {
+// Android resource names: a-z, 0-9, _ only
+b.onclick = () => input.click();
+get.onclick = () => link.value.trim() && fromUrl(n, link.value);
+link.onkeydown = e => { if (e.key == 'Enter') get.click(); };
+
+=== project.js ===
+/* ---------- Feature / permission health (static check) ---------- */
+function backup(f) {
+function fixPerm(mfp, perm) {
+function health() {
+if (r.fix) { const b = document.createElement('button'); b.textContent = 'Fix: add ' + r.fix; b.style.marginTop = '6px'; b.onclick = () => fixPerm(mfp, r.fix); 
+/* ---------- Project open / create / save ---------- */
+function loadFile(f) {
+function save() {
+function saveDrawables() {
+function saveBars() {
+function openScreen(f) {
+function openProject(dir) {
+r.onclick = () => openScreen(f); el.appendChild(r);
+if (files.length) loadFile(files[0]); else msg('No oviora/layout/*.xml found in this folder. Is this an Oviora project folder?');
+/* ---------- One-click feature setup (matches the oviora builder: plain Java, no AndroidX) ---------- */
+// [title, what it does, permission, default class, Java members]
+function install([title, , perm, , body], cls, atStart) {
+if (!fs.existsSync(mfp) || !fs.existsSync(main)) throw new Error('Open a project made with "oviora create"');
+// Android shows only one permission request at a time
+// Firebase: only the config file can be set up today, because the builder has no Firebase SDK
+function firebaseConfig(file) {
+function dialog(title, info, build) {
+close.onclick = () => bg.remove();
+go.onclick = () => { try { const note = install(f, name.value.trim(), chk.checked); done(); health(); msg(note); } catch (e) { fail(e.message); } };
+// line icons in the same style as the rest of the app (.ico in index.html)
+// [name, code pattern, permission pattern, setup index]
+// comments are removed so that commented-out code does not count
+function status([name, rx, perm], java, mf) {
+function watch() {
+b.onclick = () => {
+
+=== render.js ===
+/* ---------- Canvas rendering (approximation of Android) ---------- */
+function sides(n, k, st, c) {
+function grav(gv, dir) {
+function renderInclude(n, par, depth) {
+d.querySelectorAll('.v').forEach(x => { x.draggable = false; x.onpointerdown = x.onclick = x.ondragstart = x.ondragover = x.ondragleave = x.ondrop = null; });
+d.onclick = e => { e.stopPropagation(); if (!dragged) pick(n); };
+function render(n, par, depth = 0) {
+d.onclick = e => { e.stopPropagation(); if (!dragged) pick(n); };
+function fit() { const [w, h] = DEV[$('#dev').value], [a, b] = S.land ? [h, w] : [w, h], st = $('#stage'); setZoom(Math.min((st.clientWidth - 48) / (a + 16), (s
+function applyDevice() {
+function draw() {
+function refresh() { draw(); layers(); props(); $('#bsave .t').textContent = S.dirty || S.bars ? 'Save •' : 'Save'; }
+
+=== resources.js ===
+function walk(d, f, o = []) {
+/* ---------- XML helpers (the DOM itself is the source of truth) ---------- */
+function parse(t) {
+function css(c) {
+function shape(st, x) {
+function shapeXml(o) {
+function ensureShape(o) {
+function readShape(n) {
+function applyShape(n, o) {
+function drawDir() { // keep in sync with drawable()'s folder regex
+function icon(x) {
+function loadRes() {
+
+=== run.js ===
+$('#bnew').onclick = () => { $('#s2').hidden = false; };
+$('#bopen').onclick = async () => { const d = await ipcRenderer.invoke('pick-folder'); if (d) openProject(d); };
+$('#bpar').onclick = async () => { const d = await ipcRenderer.invoke('pick-folder'); if (d) { S.parent = d; $('#ppar').textContent = d; } };
+$('#create').onclick = () => {
+log('oviora create ' + n + ' ...\n');
+$('#dev').onchange = draw; $('#rot').onclick = () => { S.land = !S.land; draw(); };
+$('#zin').onclick = () => setZoom(zoom + .1); $('#zout').onclick = () => setZoom(zoom - .1); $('#zfit').onclick = fit;
+$('#stage').addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); setZoom(zoom - Math.sign(e.deltaY) * .1); } }, { passive: false });
+/* ===== Terminal dock: Run output + a real command line (Terminal button in the left rail) ===== */
+// Real terminal = xterm.js (screen) + node-pty (a real PowerShell/bash behind it). Falls back to the simple terminal if not installed.
+function fitTerm() { if (!T.term || $('#term').hidden) return; requestAnimationFrame(() => { try { T.fa.fit(); } catch (e) {} }); }
+function shellSpawn() {
+function termCss() {
+// terminal colours follow the app theme (light/dark + accent), see Settings in ui.js
+function termTheme() {
+document.addEventListener('oviora-theme', () => { try { if (T.term) T.term.options.theme = termTheme(); } catch (e) {} });
+function termInit() {
+if (e.type == 'keydown' && e.ctrlKey && e.key == '`') return false;
+if (e.type == 'keydown' && e.ctrlKey && !e.shiftKey && e.key.toLowerCase() == 'c' && term.hasSelection()) { navigator.clipboard.writeText(term.getSelection()); 
+window.addEventListener('beforeunload', () => { try { if (T.pty) T.pty.kill(); } catch (e) {} });
+function termWrite(t, cls) {
+function termLabel() {
+function setH(h) {
+function termOpen(focus) {
+function termClose() { $('#term').hidden = true; $('#rterm').classList.remove('on'); refit(); }
+function setRunning(on, label) { $('#tstop').disabled = !on; $('#tstate').textContent = on ? 'Running: ' + label : ''; }
+function termStop() {
+function termRun(cmdline, o) {
+$('#rterm').onclick = () => { if ($('#term').hidden) termOpen(true); else termClose(); };
+$('#tclose').onclick = termClose;
+$('#tclear').onclick = () => { if (RT() && T.term) { T.term.clear(); T.term.focus(); } else { $('#tout').textContent = ''; T.len = 0; $('#tin').focus(); } };
+$('#tstop').onclick = () => { if (RT()) { if (T.pty) T.pty.write('\x03'); if (T.term) T.term.focus(); } else termStop(); };
+$('#tsm').onclick = () => { setH(T.h - 60); refit(); };
+$('#tbg').onclick = () => { setH(T.h + 60); refit(); };
+$('#tmx').onclick = () => { if (T.prevH) { setH(T.prevH); T.prevH = 0; } else { T.prevH = T.h; setH(9999); } refit(); };
+document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+$('#tout').onclick = () => { if (!String(window.getSelection())) $('#tin').focus(); };
+const el = e.target, k = e.key;
+else if (e.ctrlKey && k.toLowerCase() == 'c' && T.proc && !String(window.getSelection())) { termStop(); e.preventDefault(); }
+else if (e.ctrlKey && k.toLowerCase() == 'l') { $('#tout').textContent = ''; T.len = 0; e.preventDefault(); }
+document.addEventListener('keydown', e => { if (e.ctrlKey && e.key == '`') { e.preventDefault(); $('#rterm').click(); } });
+window.addEventListener('resize', () => { if (!$('#term').hidden) setH(T.h); });
+// Oviora commands (Save & Run button + "Oviora" menu) print into the same terminal.
+const CMDS = ['doctor', 'analyze', 'sync', 'build', 'run', 'br', 'mr', 'status', 'mirror', 'restore', 'restore --force'];
+function runOvi(args) {
+$('#brun').onclick = () => runOvi(['br']);
+$('#bcmd').onclick = () => {
+for (const a of CMDS) { const b = document.createElement('button'); b.textContent = 'oviora ' + a; b.onclick = () => { m.remove(); runOvi(a.split(' ')); }; m.ap
+$('#bundo').onclick = undo; $('#bredo').onclick = redo; $('#bsave').onclick = save;
+$('#bswitch').onclick = () => { $('#start').hidden = false; $('#start').style.display = 'flex'; };
+document.addEventListener('keydown', e => {
+if (e.ctrlKey && e.key.toLowerCase() == 's') { e.preventDefault(); save(); }
+else if (e.ctrlKey && e.key == 'z' && !inp) undo();
+else if (e.ctrlKey && e.key == 'y' && !inp) redo();
+else if (e.key == 'Delete' && !inp) del();
+
+=== start.js ===
+/* ---------- Start screen v2: new card design, recent projects (saved on disk), New Project wizard ---------- */
+/* ===== saved state: ~/.oviora-studio/state.json (recent projects + last save location) ===== */
+function persist() {
+function record(dir) {
+// every successful open (New, Existing, Recent, Switch) is remembered
+function ago(t) {
+/* ===== look ===== */
+/* ===== card ===== */
+<button class="sx-x" data-act="close" title="Close" aria-label="Close" hidden>${ic('x')}</button>
+<header class="sx-head"><div class="lg"></div><div><h1>Oviora Studio</h1><p class="tag">Build and design Android apps with ease</p>${VER ? '<span class="ver">v'
+<div class="sx-theme" role="group" aria-label="Theme"><button data-act="theme" data-m="light" title="Light" aria-label="Light theme">${ic('sun')}</button><butto
+<div class="sx-actions"><button class="pri big" data-act="new">${ic('plus')}New Project</button><button class="big" data-act="open">${ic('folder')}Open Existing
+<div class="sx-rh"><h3>${ic('clock')}Recent Projects</h3><button class="lnk" data-act="clear">${ic('trash')}<span>Clear All</span></button></div>
+<button class="lnk sx-back" data-act="home">${ic('back')}Back</button>
+<div class="f"><label for="sx-dir">Save in</label><div class="row"><input type="text" id="sx-dir" readonly><button data-act="browse">Browse…</button></div><smal
+<div class="row"><button data-act="gs">Choose google-services.json</button><span id="sx-gsn" class="sub">No file chosen</span><button class="lnk" data-act="gsx"
+<div class="actions"><button data-act="home">Cancel</button><button class="pri big" data-act="create">Create project</button></div>
+<div class="actions"><button data-act="cancel" id="sx-cancel">Cancel</button><button class="pri" data-act="new" id="sx-fback" hidden>Back</button></div>
+<button class="lnk sx-back" data-act="home">${ic('back')}Back</button><h2>Keyboard shortcuts</h2>
+<button class="lnk sx-back" data-act="home">${ic('back')}Back</button><h2>About Oviora Studio</h2>
+<p class="sub">A visual layout editor for Oviora Android projects.${VER ? ' Version ' + esc(VER) + '.' : ''}</p>
+<footer><button class="lnk" data-act="docs">${ic('book')}Documentation</button><button class="lnk" data-act="keys">${ic('keys')}Keyboard Shortcuts</button><butt
+function note(t) { q('.sx-note').textContent = t || ''; clearTimeout(noteT); if (t) noteT = setTimeout(() => q('.sx-note').textContent = '', 5000); }
+function syncTheme() { const m = document.documentElement.dataset.mode || 'light'; qa('[data-act=theme]').forEach(b => { b.classList.toggle('on', b.dataset.m ==
+document.addEventListener('oviora-theme', syncTheme);
+function show(v) {
+function renderHome() {
+const L = state.projects; q('[data-act=clear]').hidden = !L.length;
+return `<div class="sx-row${miss ? ' miss' : ''}" data-act="go" data-i="${i}" tabindex="0" role="button" aria-label="Open ${esc(p.name)}">
+<span class="pa" title="${esc(p.dir)}">${esc(p.dir)}</span><span class="tm">${miss ? 'Folder not found' : ic('clock') + esc(ago(p.last))}</span>
+<button class="ib go" data-act="go" data-i="${i}" title="Open" aria-label="Open ${esc(p.name)}"${miss ? ' disabled' : ''}>${ic('play')}</button>
+<button class="ib" data-act="rm" data-i="${i}" title="Remove from list (files are not deleted)" aria-label="Remove ${esc(p.name)} from list">${ic('trash')}</but
+const c = q('[data-act=clear] span'); c.textContent = 'Clear All'; clearTimeout(clearT);
+/* ===== New Project form ===== */
+function check(showAll) {
+if (on && k == 'gs') el.innerHTML = esc(E.gs) + ' <button class="lnk" data-act="gsuse" style="display:inline;padding:0 4px">Use ' + esc(gs.pkgs[0]) + '</button>
+if (E[k] && !first) first = inp || q('[data-act=gs]');
+$name.addEventListener('input', () => { touched.name = true; if (!touched.pkgEdited) $pkg.value = suggest($name.value.trim()); check(false); });
+$pkg.addEventListener('input', () => { touched.pkg = touched.pkgEdited = true; check(false); });
+$name.addEventListener('blur', () => { touched.name = true; check(false); }); $pkg.addEventListener('blur', () => { if ($pkg.value) touched.pkg = true; check(fa
+for (const el of [$name, $pkg]) el.addEventListener('keydown', e => { if (e.key == 'Enter') create(); });
+$file.addEventListener('change', async () => {
+gs = { name: f.name, text, pkgs }; q('#sx-gsn').textContent = f.name + ' (' + pkgs[0] + ')'; q('[data-act=gsx]').hidden = false;
+} catch (e) { gs = null; q('#sx-gsn').textContent = 'No file chosen'; q('[data-act=gsx]').hidden = true; q('[data-e=gs]').classList.add('err'); q('[data-e=gs]')
+/* ===== creating in the background ===== */
+function applyPackage(root, pkg) {
+// Windows: run through PowerShell, the same shell as the Studio terminal. args come from fixed words and the validated project name.
+function runOviora(args, cwd, my) {
+rej(new Error(/'oviora' is not recognized|oviora: (command )?not found|ENOENT/i.test(out) ? 'The "oviora" command was not found. Check that Oviora is installed 
+function paint(name, list, idx, err) {
+async function create() {
+if (!fs.existsSync(root)) throw new Error('oviora finished, but the project folder was not found: ' + root);
+// first run can leave default files out: generate them, then check
+$name.value = $pkg.value = ''; gs = null; q('#sx-gsn').textContent = 'No file chosen'; q('[data-act=gsx]').hidden = true; for (const k in touched) delete touche
+function cancelCreate() {
+/* ===== clicks ===== */
+sx.addEventListener('click', async e => {
+const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+if (a == 'theme') { const t = document.querySelector('#setm [data-m="' + b.dataset.m + '"]'); if (t) t.click(); syncTheme(); }
+sx.addEventListener('keydown', e => { if ((e.key == 'Enter' || e.key == ' ') && e.target.classList.contains('sx-row')) { e.preventDefault(); e.target.click(); }
+start.addEventListener('mousedown', e => { if (e.target === start && S.dir && view != 'busy') hideStart(); });   // click outside the card closes it (only while
+document.addEventListener('keydown', e => {
+if (e.key != 'Escape' || !isOpen() || view == 'busy') return;
+// Switch project (top button or left rail) re-opens this card: always show fresh recents
+
+=== tools.js ===
+/* ===== Top bar views: Resources, Build, Logcat ===== */
+const button = (text, fn, cls) => { const b = h('button', text, cls); b.onclick = fn; return b; };
+function go(v) {
+document.querySelectorAll('.nav [data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
+document.querySelectorAll('#rail .rb[data-p]').forEach(b => b.addEventListener('click', () => {
+// keys must not edit the hidden design while another view is open
+function kill(c) {
+function addLine(box, text, cls) {
+function lines(stream, fn) { // whole lines only, even when output arrives in pieces
+/* ---------- Build ---------- */
+function findApk(dir, since, best = { t: 0, f: null }, depth = 0) {
+function source(file) { // prefer the file you edit (oviora/) over a generated copy
+function problem(line) {
+d.onclick = () => { document.querySelector('#rail [data-p="code"]').click(); if (main.classList.contains('closed')) main.classList.remove('closed'); setTimeout(
+function build(cmd) {
+/* ---------- Resources ---------- */
+function writeValues(kind, change) {
+function reloadRes() {
+function used(kind, name) {
+function valueSection(kind, title) {
+function imageSection() {
+function drawRes() {
+/* ---------- Logcat ---------- */
+function adb() {
+function visible(text, lv, pid) {
+function show(x) { if (visible(x.text, x.lv, x.pid)) addLine(logbox, x.text, x.lv); }
+function redraw() { logbox.textContent = ''; all.forEach(show); }
+function startLog() {
+// pids of earlier runs stay in the list, so the crash that closed the app is still shown
+window.addEventListener('beforeunload', () => { clearInterval(timer); kill(logp); kill(proc); });
+
+=== ui.js ===
+/* Left rail, icons on every button, panel toggle. Runs after renderer.js (uses its $ helper). */
+// logo: look next to index.html first, then the original folder on this PC
+// icons for the Basic elements in the toolbox
+// "Delete element" button is re-created on every selection
+// left rail: click a button -> its panel opens; click the active one again -> panel closes (more canvas space)
+document.querySelectorAll('#rail .rb[data-p]').forEach(b => b.onclick = () => {
+$('#rsw').onclick = () => $('#bswitch').click();
+/* ---------- Settings: theme (light/dark) + accent colour ---------- */
+pop.innerHTML = '<h5>Appearance</h5><div class="seg"><button data-m="light">' + ico(SUN) + 'Light</button><button data-m="dark">' + ico(MOON) + 'Dark</button></
++ '<h5>Accent colour</h5><div class="accs">' + Object.keys(ACC).map(k => '<button class="ac" data-a="' + k + '"><i style="background:' + ACC[k].ac + '"></i>' + 
+function apply() {
+pop.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { st.mode = b.dataset.m; apply(); });
+pop.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { st.acc = b.dataset.a; apply(); });
+btn.onclick = () => {
+document.addEventListener('mousedown', e => { if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) close(); });
+document.addEventListener('keydown', e => { if (e.key == 'Escape' && !pop.hidden) close(); });
+/* ---------- Browser behaviour off: no select / copy / right-click, except in the terminal output ---------- */
+document.addEventListener('selectstart', e => { if (!ok(e.target)) e.preventDefault(); }, true);
+document.addEventListener('contextmenu', e => { if (!inTerm(e.target)) e.preventDefault(); }, true);
+['copy', 'cut'].forEach(n => document.addEventListener(n, e => { if (!ok(e.target)) e.preventDefault(); }, true));
+document.addEventListener('keydown', e => { if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() == 'a' && !ok(document.activeElement)) e.preventDefault(); }, tr
+/* ---------- Right-click menu on canvas elements: selects the element, then quick actions ---------- */
+function build(n) {
+document.addEventListener('contextmenu', e => {
+// an included layout draws its own inner views: climb to the element that belongs to this screen
+// close
+document.addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target)) hide(); }, true);
+document.addEventListener('keydown', e => { if (e.key == 'Escape' && !menu.hidden) hide(); });
+addEventListener('blur', hide); addEventListener('resize', hide);
+document.addEventListener('wheel', e => { if (!menu.hidden && !menu.contains(e.target)) hide(); }, { passive: true });
+// small inline input inside the menu (prompt() does not exist in Electron)
+function ask(label, value, apply) {
+if (e.key == 'Escape') return hide();
+if (e.key != 'Enter') return;
+function pickColor(mode) {
+function duplicate(n) {
+menu.addEventListener('click', e => {
+
+=== oviora --help ===
+
+ Oviora Builder v1.2.0  -  Native Java/XML Android apps, no Android Studio
+
+Commands:
+  oviora doctor                      Check Java, SDK, ADB, Gradle, phone, disk, memory
+  oviora create MyApp                Create a new project
+  oviora create MyApp --package com.example.myapp
+  oviora analyze                     Check oviora/ for XML, resource and Java mistakes
+  oviora sync                        Copy oviora/ to app/src/main
+  oviora build                       Build the debug APK
+  oviora run                         Install + launch (builds first if the APK is old)
+  oviora br                          Build + install + launch
+  oviora mr                          Same as br, then open the live phone screen
+  oviora restore                     Put back missing default files
+  oviora restore --force             Reset ALL default files (your oviora/ is backed up first)
+  oviora status                      Show project status
+  oviora mirror                      Live phone screen on this PC (needs scrcpy)
+
+Options:
+  --plain                            No colors or animation (good for logs)
+  --verbose                          Show every line of Gradle / adb output
+  --mirror / --no-mirror             Turn the live screen on or off for run / br
+  --device SERIAL                    Choose the phone when more than one is connected
+  --version                          Show the version
+
+Important rule:
+  oviora/ is the source of truth.
+  app/src/main/... is generated output.
+
+Safe sync behavior:
+  Deleted files in oviora/ are also deleted from app/src/main/... during sync.
+  Missing workspace files are NOT auto-restored during build.
+  Use oviora restore when you really want default files back.
+
+When something fails, Oviora shows the reason first, then how to fix it.
+The full log is saved in .oviora/logs/.
+

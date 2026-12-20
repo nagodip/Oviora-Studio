@@ -1,0 +1,10 @@
+﻿PackageIdentifier: Nagodip.OvioraBuilder
+PackageVersion: 1.2.0
+Installers:
+  - Architecture: x64
+    InstallerType: nullsoft
+    Scope: user
+    InstallerUrl: https://github.com/nagodip/ovira/releases/download/v1.2.0/Oviora-Builder-Setup.exe
+    InstallerSha256: 77470D55E11A60BDF98FFCE0A55A69CEEDC0DFDB48AB8F26D877A52177E219FB
+ManifestType: singleton
+ManifestVersion: 1.10.0

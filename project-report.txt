@@ -1,0 +1,139 @@
+﻿=== NODE / NPM ===
+node: v26.2.0
+npm: 11.13.0
+=== DISK / RAM ===
+C: free 315.7 GB
+=== package.json ===
+{
+  "name": "oviora-studio",
+  "version": "0.1.0",
+  "description": "Oviora Studio - visual layout editor for Oviora native Android projects",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^31.0.0"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "codemirror": "^5.65.21",
+    "node-pty": "^1.1.0"
+  }
+}
+
+=== main.js ===
+const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+app.commandLine.appendSwitch('remote-debugging-port', '9222'); // Chrome DevTools: chrome://inspect
+
+function createWindow() {
+  const w = new BrowserWindow({
+    width: 1280, height: 780, backgroundColor: '#0F0F14',
+    // content starts beside the minimize/maximize buttons (no separate OS title bar row)
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#F6F5FC', symbolColor: '#6D28D9', height: 46 },
+    icon: require('fs').existsSync(require('path').join(__dirname, 'logo.png')) ? require('path').join(__dirname, 'logo.png') : undefined,
+    webPreferences: { nodeIntegration: true, contextIsolation: false }
+  });
+  w.setMenuBarVisibility(false);
+  w.loadFile('index.html');
+}
+app.whenReady().then(createWindow);
+app.on('window-all-closed', () => app.quit());
+
+ipcMain.handle('pick-folder', async () => {
+  const r = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] });
+  return r.canceled ? null : r.filePaths[0];
+});
+
+// window buttons (minimize / maximize / close) follow the app theme, sent from ui.js
+ipcMain.on('titlebar', (e, o) => {
+  try { const w = BrowserWindow.fromWebContents(e.sender); if (w && o) w.setTitleBarOverlay({ color: o.color, symbolColor: o.symbol, height: 46 }); } catch (err) {}
+});
+
+=== GUIDE.md ===
+# Oviora Studio: à¤•à¥Œà¤¨-à¤¸à¥€ à¤«à¤¼à¤¾à¤‡à¤² à¤®à¥‡à¤‚ à¤•à¥à¤¯à¤¾ à¤¹à¥ˆ
+- resources.js: à¤¶à¥à¤°à¥à¤†à¤¤à¥€ à¤¸à¥‡à¤Ÿà¤…à¤ª, XML, à¤°à¤‚à¤—, shapes, icons
+- render.js: à¤¸à¥à¤•à¥à¤°à¥€à¤¨ à¤¡à¥à¤°à¥‰ à¤•à¤°à¤¨à¤¾, zoom
+- edit.js: add, delete, drag, undo/redo
+- drag.js: free drag, resize, z-order
+- panels.js: toolbox, à¤°à¤‚à¤—, layers, properties
+- project.js: health check, open, save
+- run.js: à¤¬à¤Ÿà¤¨, shortcuts, Run panel
+- ui.js, index.html, main.js: à¤ªà¤¹à¤²à¥‡ à¤œà¥ˆà¤¸à¥‡ à¤•à¤¾à¤®
+
+à¤¸à¥à¤•à¥à¤°à¤¿à¤ªà¥à¤Ÿ à¤•à¤¾ à¤•à¥à¤°à¤® index.html à¤®à¥‡à¤‚ à¤¨ à¤¬à¤¦à¤²à¥‡à¤‚à¥¤
+
+## à¤ªà¥à¤°à¥‰à¤®à¥à¤ªà¥à¤Ÿ
+à¤¸à¤¿à¤°à¥à¤«à¤¼ [à¤«à¤¼à¤¾à¤‡à¤²] à¤¦à¥‡à¤–à¥‹à¥¤ à¤¦à¤¿à¤•à¥à¤•à¤¤: [à¤•à¥à¤¯à¤¾ à¤¹à¥‹ à¤°à¤¹à¤¾ à¤¹à¥ˆ]à¥¤ à¤šà¤¾à¤¹à¤¿à¤: [à¤•à¥à¤¯à¤¾ à¤¹à¥‹à¤¨à¤¾ à¤šà¤¾à¤¹à¤¿à¤]à¥¤
+à¤ªà¥‚à¤°à¤¾ à¤ªà¥à¤°à¥‹à¤œà¥‡à¤•à¥à¤Ÿ à¤®à¤¤ à¤ªà¤¢à¤¼à¥‹, à¤ªà¥‚à¤°à¥€ à¤«à¤¼à¤¾à¤‡à¤² à¤¦à¥‹à¤¬à¤¾à¤°à¤¾ à¤®à¤¤ à¤²à¤¿à¤–à¥‹à¥¤
+
+=== install-terminal.bat ===
+@echo off
+cd /d "%~dp0"
+npm install node-pty @xterm/xterm @xterm/addon-fit
+pause
+
+=== FILES (node_modules ke bina) ===
+\94e7c71c-b812-40bf-969b-ddc763256c7e.png  2053.8 KB
+\background.png  2311.5 KB
+\code.js  29.1 KB
+\drag.js  6.4 KB
+\edit.js  5.1 KB
+\GUIDE.md  0.9 KB
+\index.html  19.6 KB
+\index.zip  92.7 KB
+\install-terminal.bat  0.1 KB
+\logo.png  114.6 KB
+\main.js  1.3 KB
+\package-lock.json  31.8 KB
+\package.json  0.4 KB
+\panels.js  107.7 KB
+\project.js  17.2 KB
+\render.js  8.6 KB
+\resources.js  6.6 KB
+\run.js  14.1 KB
+\start.js  30.3 KB
+\tools.js  17.3 KB
+\ui.js  17 KB
+\asiat\background.png  2311.5 KB
+\asiat\header.bmp  25.2 KB
+\asiat\index.html  18.8 KB
+\asiat\logo.png  114.6 KB
+\asiat\Oviora Studio Android UI Designer.png  1507.1 KB
+\asiat\Oviora Studio Mobile App Designer.png  1141.4 KB
+\asiat\Oviora-Studio-Project.md  7 KB
+\asiat\Oviora_Studio_UI_UX_Requirements.md  22 KB
+\files\edit.js  5.1 KB
+\files\panels.js  102.4 KB
+\files\resources.js  6.6 KB
+=== require() jo use ho rahe hain ===
+@xterm/addon-fit
+@xterm/xterm
+child_process
+codemirror
+electron
+fs
+node-pty
+os
+path
+url
+=== index.html script/link tags ===
+<html><head><meta charset="utf-8"><title>Oviora Studio</title><link rel="stylesheet" href="node_modules/@xterm/xterm/css/xterm.css">
+<script src="resources.js"></script>
+<script src="render.js"></script>
+<script src="edit.js"></script>
+<script src="drag.js"></script>
+<script src="panels.js"></script>
+<script src="project.js"></script>
+<script src="run.js"></script>
+<script src="code.js"></script>
+<script src="tools.js"></script>
+<script src="ui.js"></script>
+<script src="start.js"></script>
+=== node_modules top-level ===
+@electron, @sindresorhus, @szmarczak, @types, @xterm, boolean, buffer-crc32, cacheable-lookup, cacheable-request, clone-response, codemirror, debug, decompress-response, defer-to-connect, define-data-property, define-properties, detect-node, electron, end-of-stream, env-paths, es-define-property, es-errors, es6-error, escape-string-regexp, extract-zip, fd-slicer, fs-extra, get-stream, global-agent, globalthis, gopd, got, graceful-fs, has-property-descriptors, http-cache-semantics, http2-wrapper, json-buffer, json-stringify-safe, jsonfile, keyv, lowercase-keys, matcher, mimic-response, ms, node-addon-api, node-pty, normalize-url, object-keys, once, p-cancelable, pend, progress, pump, quick-lru, resolve-alpn, responselike, roarr, semver, semver-compare, serialize-error, sprintf-js, sumchecker, type-fest, undici-types, universalify, wrappy, yauzl
+electron installed: True
+electron-builder installed: False
+electron-packager installed: False
